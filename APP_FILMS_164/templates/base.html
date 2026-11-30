@@ -59,6 +59,13 @@
 <!-- Espace fixe pour compenser la navbar fixe -->
 <div style="height: 62px;"></div>
 
+<!-- BANDEAU ENVIRONNEMENT (visible uniquement en DEV) -->
+{% if app_env == 'dev' %}
+<div style="background:#ffc107;color:#000;text-align:center;font-weight:bold;padding:6px;">
+    ENVIRONNEMENT DEV — debug {{ 'ON' if debug_flask else 'OFF' }} — code source monté depuis le PC
+</div>
+{% endif %}
+
 <!-- BANNIÈRE -->
 {% block banner %}{% endblock %}
 
@@ -96,7 +103,7 @@
 
 <!-- FOOTER -->
 <footer class="hb-footer">
-    <span>HairBook</span> — Guerid Rayan
+    <span>HairBook</span> — Guerid Rayan — env : {{ app_env | upper }}
 </footer>
 
 {% block javascript %}{% endblock %}

@@ -1,0 +1,53 @@
+# Environnement de DÉVELOPPEMENT
+# Lancement : docker compose -f compose.dev.yaml up --build
+name: hairbook-dev
+
+services:
+  db:
+    image: mariadb:11.4                      # image officielle, non republiée
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"                          # BD accessible depuis le PC (outils SQL)
+    volumes:
+      - db_data_dev:/var/lib/mysql
+      - ./APP_FILMS_164/database/GUERID_RAYAN_DEVA1A_HAIRBOOK_164_2024.SQL:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      args:
+        APP_ENV: dev
+        DEBUG_FLASK: "true"
+    image: ${DOCKERHUB_USER:-hairbook}/hairbook:dev
+    env_file: .env
+    environment:
+      APP_ENV: dev
+      DEBUG_FLASK: "true"                    # debug ON : logs détaillés + rechargement auto
+      HOST_MYSQL: db
+      PASS_MYSQL: root
+      ADRESSE_SRV_FLASK: 0.0.0.0
+    ports:
+      - "5556:5556"
+    volumes:
+      - .:/app                               # code source monté depuis le PC : modifiable à chaud
+    depends_on:
+      db:
+        condition: service_healthy
+
+  adminer:
+    image: adminer:5                         # interface web pour la BD, uniquement en dev
+    ports:
+      - "8080:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      - db
+
+volumes:
+  db_data_dev:
