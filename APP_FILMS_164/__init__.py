@@ -18,13 +18,28 @@ try:
         NAME_FILE_DUMP_SQL_BD = obj_env("NAME_FILE_DUMP_SQL_BD")
 
         ADRESSE_SRV_FLASK = obj_env("ADRESSE_SRV_FLASK")
-        DEBUG_FLASK = obj_env.bool("DEBUG_FLASK")
+        # obj_env.bool : "false" doit vraiment donner False (sinon la chaîne "false" est "vraie" en Python)
+        DEBUG_FLASK = obj_env.bool("DEBUG_FLASK", False)
         PORT_FLASK = obj_env.int("PORT_FLASK")
         SECRET_KEY_FLASK = obj_env("SECRET_KEY_FLASK")
+        # Environnement d'exécution (dev ou prod), défini par l'image Docker / le fichier compose
+        APP_ENV = obj_env("APP_ENV", "dev")
 
         # OM 2022.04.11 Début de l'application
         app = Flask(__name__, template_folder="templates")
-        print("app.url_map ____> ", app.url_map)
+        if DEBUG_FLASK:
+            print("app.url_map ____> ", app.url_map)
+
+        @app.context_processor
+        def inject_app_env():
+            # Rend APP_ENV et DEBUG_FLASK disponibles dans tous les templates (bandeau DEV)
+            return {"app_env": APP_ENV, "debug_flask": DEBUG_FLASK}
+
+        @app.route("/env")
+        def afficher_env():
+            # Page de vérification de l'environnement (aucun secret affiché)
+            return {"APP_ENV": APP_ENV, "DEBUG_FLASK": DEBUG_FLASK,
+                    "HOST_MYSQL": HOST_MYSQL, "NAME_BD_MYSQL": NAME_BD_MYSQL}
 
     except Exception as erreur:
         print(f"45677564530 init application variables d'environnement ou avec le fichier (son nom, son contenu)\n"
