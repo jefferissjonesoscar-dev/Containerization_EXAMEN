@@ -20,7 +20,7 @@ try:
         ADRESSE_SRV_FLASK = obj_env("ADRESSE_SRV_FLASK")
         # obj_env.bool : "false" doit vraiment donner False (sinon la chaîne "false" est "vraie" en Python)
         DEBUG_FLASK = obj_env.bool("DEBUG_FLASK", False)
-        PORT_FLASK = obj_env("PORT_FLASK")
+        PORT_FLASK = obj_env.int("PORT_FLASK")
         SECRET_KEY_FLASK = obj_env("SECRET_KEY_FLASK")
         # Environnement d'exécution (dev ou prod), défini par l'image Docker / le fichier compose
         APP_ENV = obj_env("APP_ENV", "dev")
