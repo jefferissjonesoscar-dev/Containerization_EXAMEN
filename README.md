@@ -1,5 +1,41 @@
 # HairBook — Containerization_EXAMEN
 
+Application web de gestion d'un salon de coiffure (projet du module 164), conteneurisée avec Docker pour le module 347.
+
+## Fonctionnalités
+
+- **Clients** : afficher, ajouter, modifier, supprimer
+- **Coiffeurs** : afficher, ajouter, modifier, supprimer
+- **Prestations** (coupes, soins…) : afficher, ajouter, modifier, supprimer
+- **Rendez-vous** : afficher, prendre, modifier, annuler un rendez-vous (client + coiffeur + prestation)
+- Tri des listes et formulaires validés (Flask-WTF)
+- Page `/env` qui affiche l'environnement courant (dev / prod)
+
+## Technologies
+
+| Couche | Technologie |
+|---|---|
+| Back-end | Python 3.12, Flask 3, Flask-WTF / WTForms, PyMySQL, environs |
+| Front-end | Templates Jinja2, Bootstrap 5 |
+| Base de données | MariaDB 11.4 (image officielle) |
+| Conteneurs | Docker, Docker Compose (fichiers `compose.dev.yaml` et `compose.prod.yaml`) |
+| Outil BD (dev) | Adminer |
+
+## Installation
+
+Prérequis : [Docker Desktop](https://www.docker.com/products/docker-desktop/) installé et démarré, Git.
+
+```powershell
+git clone https://github.com/jefferissjonesoscar-dev/Containerization_EXAMEN.git
+cd Containerization_EXAMEN
+docker compose -f compose.prod.yaml up -d --build   # ou compose.dev.yaml pour le dev
+```
+
+La base de données est créée et remplie automatiquement au premier lancement (script `APP_FILMS_164/database/GUERID_RAYAN_DEVA1A_HAIRBOOK_164_2024.SQL`).
+Ouvrir ensuite http://localhost:8000 (prod) ou http://localhost:5556 (dev).
+
+Arrêter : `docker compose -f compose.prod.yaml down` (ajouter `-v` pour supprimer aussi les données de la BD).
+
 ## Environnements : DEV et PROD
 
 | Caractéristique | DEV (`compose.dev.yaml`) | PROD (`compose.prod.yaml`) |
