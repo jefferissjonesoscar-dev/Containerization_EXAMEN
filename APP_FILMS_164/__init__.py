@@ -18,8 +18,8 @@ try:
         NAME_FILE_DUMP_SQL_BD = obj_env("NAME_FILE_DUMP_SQL_BD")
 
         ADRESSE_SRV_FLASK = obj_env("ADRESSE_SRV_FLASK")
-        DEBUG_FLASK = obj_env("DEBUG_FLASK")
-        PORT_FLASK = obj_env("PORT_FLASK")
+        DEBUG_FLASK = obj_env.bool("DEBUG_FLASK")
+        PORT_FLASK = obj_env.int("PORT_FLASK")
         SECRET_KEY_FLASK = obj_env("SECRET_KEY_FLASK")
 
         # OM 2022.04.11 Début de l'application
