@@ -1,0 +1,45 @@
+# Environnement de PRODUCTION
+# Lancement : docker compose -f compose.prod.yaml up -d
+name: hairbook-prod
+
+services:
+  db:
+    image: mariadb:11.4                      # image officielle, non republiée
+    environment:
+      MARIADB_ROOT_PASSWORD: ${PROD_DB_PASSWORD:-Pr0d_HairBook!}
+    # pas de "ports" : la BD n'est joignable que depuis le réseau interne Docker
+    volumes:
+      - db_data_prod:/var/lib/mysql
+      - ./APP_FILMS_164/database/GUERID_RAYAN_DEVA1A_HAIRBOOK_164_2024.SQL:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      args:
+        APP_ENV: prod
+        DEBUG_FLASK: "false"
+    image: ${DOCKERHUB_USER:-hairbook}/hairbook:prod   # image publiée sur Docker Hub
+    env_file: .env
+    environment:
+      APP_ENV: prod
+      DEBUG_FLASK: "false"                   # debug OFF : pas de logs détaillés, pas de rechargement
+      HOST_MYSQL: db
+      PASS_MYSQL: ${PROD_DB_PASSWORD:-Pr0d_HairBook!}
+      ADRESSE_SRV_FLASK: 0.0.0.0
+      SECRET_KEY_FLASK: ${PROD_SECRET_KEY:-change-me-en-prod}
+    ports:
+      - "8000:5556"
+    # pas de volume de code : le code source est figé dans l'image
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db_data_prod:

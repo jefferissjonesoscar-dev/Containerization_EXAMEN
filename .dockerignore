@@ -8,7 +8,9 @@ venv/
 .venv/
 .env
 Dockerfile
-docker-compose.yml
+docker-compose*.y*ml
+compose*.y*ml
+README.md
 Extras/
 *.pdf
 *.docx
