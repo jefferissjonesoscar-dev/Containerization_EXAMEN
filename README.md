@@ -28,9 +28,9 @@ Chaque environnement lance **2 conteneurs**, reliés par le réseau interne cré
 
 | Conteneur | Image | Rôle | Port(s) PC → conteneur | Volume(s) |
 |---|---|---|---|---|
-| `web` (dev) | `hairbook:dev` — construite par nous (étape `dev` du Dockerfile) | Application Flask | `5556 → 5556` | `.:/app` (code source monté depuis le PC) |
+| `web` (dev) | `ryserx5/hairbook:dev` — construite par nous (étape `dev` du Dockerfile) | Application Flask | `5556 → 5556` | `.:/app` (code source monté depuis le PC) |
 | `db` (dev) | `mariadb:11.4` — image officielle | Base de données | `3307 → 3306` | `db_data_dev` (données) + script SQL d'initialisation |
-| `web` (prod) | `hairbook:prod` — construite par nous (étape `prod` du Dockerfile) | Application Flask | `8000 → 5556` | aucun : code figé dans l'image |
+| `web` (prod) | `ryserx5/hairbook:prod` — construite par nous (étape `prod` du Dockerfile) | Application Flask | `8000 → 5556` | aucun : code figé dans l'image |
 | `db` (prod) | `mariadb:11.4` — image officielle | Base de données | aucun : BD non exposée | `db_data_prod` (données) + script SQL d'initialisation |
 
 Fichiers Docker du dépôt :
@@ -62,7 +62,7 @@ Arrêter : `docker compose -f compose.prod.yaml down` (ajouter `-v` pour supprim
 | Chargement du code | Code monté depuis le PC (`.:/app`), rechargement auto | Code figé dans l'image |
 | Debug Flask | `DEBUG_FLASK=true` : debugger + reloader, bandeau jaune « ENVIRONNEMENT DEV » | `DEBUG_FLASK=false`, pas de bandeau |
 | Accès BD | Port `3307` ouvert sur le PC (client SQL possible) | BD non exposée, mot de passe différent |
-| Image | `hairbook:dev` | `hairbook:prod` |
+| Image | `ryserx5/hairbook:dev` | `ryserx5/hairbook:prod` |
 | URL | http://localhost:5556 | http://localhost:8000 |
 
 ### Lancement
@@ -99,5 +99,20 @@ Les deux peuvent tourner en même temps (ports différents).
 
 Seule l'image `hairbook` (construite par nous) est publiée, avec un tag par environnement ; `mariadb` est une image officielle référencée directement.
 
-- Image DEV : *lien ajouté après publication*
-- Image PROD : *lien ajouté après publication*
+- Dépôt public : https://hub.docker.com/r/ryserx5/hairbook
+- Image DEV : `ryserx5/hairbook:dev` — https://hub.docker.com/r/ryserx5/hairbook/tags?name=dev
+- Image PROD : `ryserx5/hairbook:prod` — https://hub.docker.com/r/ryserx5/hairbook/tags?name=prod
+
+Récupérer les images sans les construire :
+
+```powershell
+docker pull ryserx5/hairbook:dev
+docker pull ryserx5/hairbook:prod
+```
+
+Republier après une modification (compte `ryserx5`, après `docker login`) :
+
+```powershell
+docker compose -f compose.dev.yaml build web;  docker compose -f compose.dev.yaml push web
+docker compose -f compose.prod.yaml build web; docker compose -f compose.prod.yaml push web
+```

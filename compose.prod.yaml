@@ -19,7 +19,7 @@ services:
     build:
       context: .
       target: prod
-    image: ${DOCKERHUB_USER:-hairbook}/hairbook:prod
+    image: ryserx5/hairbook:prod
     env_file: .env
     environment:
       DEBUG_FLASK: "false"

@@ -20,6 +20,7 @@ services:
     build:
       context: .
       target: dev
+    image: ryserx5/hairbook:dev
     env_file: .env
     environment:
       PASS_MYSQL: root
