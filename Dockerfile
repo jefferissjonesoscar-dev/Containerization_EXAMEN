@@ -1,3 +1,4 @@
+# ========Stage 1==========
 # Étape commune "base" à partir de l'image officielle Python 3.12 slim
 FROM python:3.12-slim AS base
 
@@ -16,6 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Indique le port écouté par Flask
 EXPOSE 5556
 
+# =======STAGE 2===========
 # Étape "dev" construite à partir de "base"
 FROM base AS dev
 
